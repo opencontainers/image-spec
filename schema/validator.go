@@ -173,6 +173,8 @@ func validateIndex(buf []byte) error {
 	return nil
 }
 
+var envRegexp = regexp.MustCompile(`(?s)^[^=]+=.*$`)
+
 func validateConfig(buf []byte) error {
 	header := v1.Image{}
 
@@ -181,7 +183,6 @@ func validateConfig(buf []byte) error {
 		return fmt.Errorf("config format mismatch: %w", err)
 	}
 
-	envRegexp := regexp.MustCompile(`^[^=]+=.*$`)
 	for _, e := range header.Config.Env {
 		if !envRegexp.MatchString(e) {
 			return fmt.Errorf("unexpected env: %q", e)
