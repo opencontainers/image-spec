@@ -43,12 +43,10 @@ jobs:
           BUILD_SPEC_MODULE_ONLY: ${{ matrix.go == 'go.mod' }}
         run: |
           export PATH="$(go env GOPATH)/bin:$PATH"
-          make install.tools
           go work init . schema
           go get -t -d ./...
           ls ../
           make
-          make .gitvalidation
           make lint
           make check-license
           make test
@@ -60,3 +58,24 @@ jobs:
         with:
           name: oci-docs
           path: output
+
+  git-validation:
+    # only this job needs the full git history, and it does not depend on the Go version
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout source code
+        uses: actions/checkout@v4
+        with:
+          # full history, so git-validation can determine the commits of the pull request
+          fetch-depth: 0
+
+      - name: setup go environment
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: validate commits
+        run: |
+          export PATH="$(go env GOPATH)/bin:${PATH}"
+          make install.tools
+          make .gitvalidation
