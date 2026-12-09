@@ -29,6 +29,9 @@ jobs:
     steps:
 
       - uses: actions/checkout@v4
+        with:
+          # full history, so git-validation can determine the commits of the pull request
+          fetch-depth: 0
 
       - uses: actions/setup-go@v5
         with:

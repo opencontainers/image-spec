@@ -1,4 +1,7 @@
-EPOCH_TEST_COMMIT ?= v0.2.0
+# base revision for validating commits locally; in GitHub Actions git-validation
+# determines the commit range from the triggering event (e.g. only the PR commits)
+GIT_VALIDATION_BASE ?= origin/main
+GIT_VALIDATION_VERSION ?= v1.3.0
 
 DOCKER ?= $(shell command -v docker 2>/dev/null)
 PANDOC ?= $(shell command -v pandoc 2>/dev/null)
@@ -103,14 +106,17 @@ test: ## run the unit tests
 img/%.png: img/%.dot ## generate PNG from dot file
 	dot -Tpng $^ > $@
 
-# When this is running in GitHub, it will only check the commit range
+# In GitHub Actions, git-validation (>= v1.3.0) checks only the commits of the
+# triggering event (the pull request, merge group, or push). This requires the
+# full git history (actions/checkout with fetch-depth: 0).
+# Locally, it checks the commits on this branch that are not in $(GIT_VALIDATION_BASE).
 .PHONY: .gitvalidation
 .gitvalidation:
 	@which git-validation > /dev/null 2>/dev/null || (echo "ERROR: git-validation not found. Consider 'make install.tools' target" && false)
-ifdef GITHUB_SHA
-	$(GOPATH)/bin/git-validation -q -run DCO,short-subject,dangling-whitespace -range $(GITHUB_SHA)..HEAD
+ifeq "$(GITHUB_ACTIONS)" "true"
+	$(GOPATH)/bin/git-validation -v -run DCO,short-subject,dangling-whitespace
 else
-	$(GOPATH)/bin/git-validation -v -run DCO,short-subject,dangling-whitespace -range $(EPOCH_TEST_COMMIT)..HEAD
+	$(GOPATH)/bin/git-validation -v -run DCO,short-subject,dangling-whitespace -range $(GIT_VALIDATION_BASE)..HEAD
 endif
 
 .PHONY: .install.tools
@@ -118,7 +124,7 @@ install.tools: $(TOOLS:%=.install.%)
 
 .PHONY: .install.gitvalidation
 .install.gitvalidation:
-	go install github.com/vbatts/git-validation@latest
+	go install github.com/vbatts/git-validation@$(GIT_VALIDATION_VERSION)
 
 .PHONY: clean
 clean: ## clean all generated and compiled artifacts
