@@ -23,6 +23,7 @@ Projects or Companies currently adopting the OCI Image Specification
   - [oras-project/oras](https://github.com/oras-project/oras/)
   - [oras-project/oras-go](https://github.com/oras-project/oras-go)
   - [oras-project/rust-oci-client](https://github.com/oras-project/rust-oci-client)
+- [Ashrigg](https://ashrigg.com/ashrigg)
 
 ## Former Projects
 
