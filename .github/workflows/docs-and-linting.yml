@@ -42,12 +42,9 @@ jobs:
           GOTOOLCHAIN: local
           BUILD_SPEC_MODULE_ONLY: ${{ matrix.go == 'go.mod' }}
         run: |
+          [ "$BUILD_SPEC_MODULE_ONLY" = "true" ] || go work init . schema
           export PATH="$(go env GOPATH)/bin:$PATH"
           make install.tools
-          go work init . schema
-          go get -t -d ./...
-          ls ../
-          make
           make .gitvalidation
           make lint
           make check-license
